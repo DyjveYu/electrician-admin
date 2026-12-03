@@ -350,8 +350,8 @@
           <el-descriptions :column="2" border style="margin-bottom: 16px">
             <el-descriptions-item label="工单总额">¥{{ (currentOrder.project_billing?.fee || currentOrder.proj_total_amount || currentOrder.final_amount || 0) }}</el-descriptions-item>
             <el-descriptions-item label="需要电工人数">{{ currentOrder.proj_required_count || '-' }}人</el-descriptions-item>
-            <el-descriptions-item label="平台服务费(15%)">¥{{ currentOrder.platformFee }}</el-descriptions-item>
-            <el-descriptions-item label="工程费(85%)">¥{{ currentOrder.projectFee }}</el-descriptions-item>
+            <el-descriptions-item label="平台服务费">¥{{ currentOrder.platformFee }}</el-descriptions-item>
+            <el-descriptions-item label="工程费">¥{{ currentOrder.projectFee }}</el-descriptions-item>
             <el-descriptions-item label="电工费用/人">¥{{ currentOrder.electricianFee }}</el-descriptions-item>
             <el-descriptions-item label="工程时间">{{ currentOrder.service_mode != null || currentOrder.required_cert_type != null ? formatProjectDate(currentOrder.proj_start_time) : (currentOrder.proj_start_time ? formatDateTime(currentOrder.proj_start_time) : '-') }} 至 {{ currentOrder.service_mode != null || currentOrder.required_cert_type != null ? formatProjectDate(currentOrder.proj_end_time) : (currentOrder.proj_end_time ? formatDateTime(currentOrder.proj_end_time) : '-') }}</el-descriptions-item>
           </el-descriptions>
@@ -988,10 +988,11 @@ const orderFinance = computed(() => {
   const prepay = order.offsite_finance ? 0 : Number(order.prepay_amount || 0)
   const finalAmt = Number(order.final_amount || order.repair_amount || 0)
   const totalAmount = order.offsite_finance ? Number(order.offsite_finance.feeAmount) : prepay + finalAmt
-  const grossRate = order.order_type === 'personal_quick' ? Number(order.personal_platform_fee_rate ?? 15) : 15
+  const grossRate = Number((order.order_type === 'personal_quick' ? order.personal_platform_fee_rate : order.enterprise_platform_fee_rate) ?? 15)
   const electricianPct = 100 - grossRate
   const electricianAmount = Number(order.offsite_finance?.electricianAmount ??
-    (order.order_type === 'personal_quick' ? order.settlement_amount : null) ??
+    order.settlement_amount ??
+    (order.order_type === 'enterprise_project' ? order.projectFee : null) ??
     (totalAmount * electricianPct / 100).toFixed(2))
 
   // 根据实际佣金记录区分推荐达人/合作伙伴

@@ -1,69 +1,11 @@
 <template>
-  <section class="page-shell" v-loading="loading">
+  <section class="page-shell">
     <header class="page-heading"><h2>抽成配置管理</h2></header>
-    <el-alert v-if="loadFailed" title="配置加载失败" type="error" :closable="false" />
-    <el-button v-if="loadFailed" @click="loadRate">重新加载</el-button>
-    <el-form v-if="savedRate !== null" label-position="top" @submit.prevent="saveRate">
-      <el-form-item label="个人订单抽成费用">
-        <el-input-number v-model="rate" :min="3" :max="99" :disabled="saving" />
-        <span class="unit">%</span>
-        <div class="hint">请输入 3 至 99 的整数。最低 3%，需为推荐达人佣金预留平台抽成。</div>
-      </el-form-item>
-      <el-button type="primary" native-type="submit" :disabled="!canSave" :loading="saving">保存</el-button>
-    </el-form>
+    <PlatformFeeForm class="page-card" scope="personal" label="个人订单抽成费用" order-label="个人" commission-label="推荐达人佣金" />
+    <PlatformFeeForm class="page-card" scope="enterprise" label="企业订单抽成费用" order-label="企业" commission-label="合作伙伴佣金" />
   </section>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import request from '@/utils/request'
-
-const endpoint = '/admin/system-config/platform-fees/personal'
-const rate = ref(null)
-const savedRate = ref(null)
-const loading = ref(false)
-const loadFailed = ref(false)
-const saving = ref(false)
-const canSave = computed(() => Number.isInteger(rate.value) && rate.value >= 3 && rate.value <= 99 && rate.value !== savedRate.value && !saving.value)
-
-async function loadRate() {
-  loading.value = true
-  loadFailed.value = false
-  try {
-    const { data } = await request.get(endpoint)
-    savedRate.value = rate.value = data.rate
-  } catch {
-    loadFailed.value = true
-  } finally {
-    loading.value = false
-  }
-}
-
-async function saveRate() {
-  if (!canSave.value) return
-  const nextRate = rate.value
-  saving.value = true
-  try {
-    await ElMessageBox.confirm(
-      `个人订单抽成费用由 ${savedRate.value}% 调整为 ${nextRate}%。仅对保存后新创建的个人订单生效。`,
-      '确认修改抽成',
-      { confirmButtonText: '确认保存', cancelButtonText: '取消' }
-    )
-    const { data } = await request.put(endpoint, { rate: nextRate })
-    savedRate.value = rate.value = data.rate
-    ElMessage.success('配置已保存')
-  } catch {
-    // 取消保留编辑值，请求失败由统一拦截器提示。
-  } finally {
-    saving.value = false
-  }
-}
-
-onMounted(loadRate)
+import PlatformFeeForm from '@/components/PlatformFeeForm.vue'
 </script>
-
-<style scoped>
-.unit { margin-left: 8px; }
-.hint { width: 100%; color: var(--el-text-color-secondary); }
-</style>

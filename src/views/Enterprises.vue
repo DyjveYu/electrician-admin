@@ -175,12 +175,12 @@
             {{ row.totalAmount ? row.totalAmount.toFixed(2) : '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="platformFee" label="平台服务费(15%)" width="130" align="right">
+        <el-table-column prop="platformFee" label="平台服务费" width="130" align="right">
           <template #default="{ row }">
             {{ row.orderType === 'enterprise_project' ? row.platformFee.toFixed(2) : '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="projectFee" label="工程费(85%)" width="120" align="right">
+        <el-table-column prop="projectFee" label="工程费" width="120" align="right">
           <template #default="{ row }">
             {{ row.orderType === 'enterprise_project' ? row.projectFee.toFixed(2) : '-' }}
           </template>
