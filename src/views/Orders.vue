@@ -507,8 +507,8 @@
               <div class="finance-segment electrician-seg" :style="{ width: orderFinance.electricianPct + '%' }">
                 <span class="seg-label">电工 {{ orderFinance.electricianPct }}%</span>
               </div>
-              <div v-if="orderFinance.promoterAmount > 0" class="finance-segment promoter-seg" style="width:3%">
-                <span class="seg-label">推荐达人 3%</span>
+              <div v-if="orderFinance.promoterAmount > 0" class="finance-segment promoter-seg" :style="{ width: orderFinance.promoterPct + '%' }">
+                <span class="seg-label">推荐达人 {{ orderFinance.promoterPct }}%</span>
               </div>
               <div v-if="orderFinance.partnerAmount > 0" class="finance-segment partner-seg" style="width:3%">
                 <span class="seg-label">合作伙伴 3%</span>
@@ -525,9 +525,9 @@
             <el-descriptions-item label="电工分成" align="center">
               <span class="amount-electrician">¥{{ orderFinance.electricianAmount.toFixed(2) }}</span>
             </el-descriptions-item>
-            <el-descriptions-item label="推荐达人分成(3%)" align="center">
+            <el-descriptions-item :label="orderFinance.hasPromoter ? `推荐达人分成（${orderFinance.promoterPct}%）` : '推荐达人分成'" align="center">
               <span class="amount-promoter">¥{{ orderFinance.promoterAmount.toFixed(2) }}</span>
-              <div v-if="orderFinance.promoterAmount > 0" class="sub-tag promoter-tag">有</div>
+              <div v-if="orderFinance.hasPromoter" class="sub-tag promoter-tag">有</div>
               <div v-else class="sub-tag none-tag">无</div>
             </el-descriptions-item>
             <el-descriptions-item label="合作伙伴分成(3%)" align="center">
@@ -1010,9 +1010,11 @@ const orderFinance = computed(() => {
   // 没有 commission_amount 时两者皆为 0
 
   const platformAmount = Number((totalAmount - electricianAmount - promoterAmount - partnerAmount).toFixed(2))
-  const platformPct = promoterAmount > 0 || partnerAmount > 0 ? grossRate - 3 : grossRate
+  const hasPromoter = hasCommission && commissionType === 'promoter' && order.referral_status === 'settled'
+  const promoterPct = hasPromoter ? Number(order.commission_rate ?? 3) : 0
+  const platformPct = grossRate - (promoterAmount > 0 ? promoterPct : 0) - (partnerAmount > 0 ? 3 : 0)
 
-  return { totalAmount, electricianAmount, promoterAmount, partnerAmount, platformAmount, platformPct, electricianPct }
+  return { totalAmount, electricianAmount, promoterAmount, partnerAmount, platformAmount, platformPct, electricianPct, hasPromoter, promoterPct }
 })
 
 onMounted(() => {

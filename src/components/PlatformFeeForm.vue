@@ -4,9 +4,10 @@
     <el-button v-if="loadFailed" @click="loadRate">重新加载</el-button>
     <el-form v-if="savedRate !== null" label-position="top" @submit.prevent="saveRate">
       <el-form-item :label="label">
-        <el-input-number v-model="rate" :min="3" :max="99" :disabled="saving" />
+        <el-input-number v-model="rate" :min="minRate" :max="99" :disabled="saving" />
         <span class="unit">%</span>
-        <div class="hint">请输入 3 至 99 的整数。最低 3%，需为{{ commissionLabel }}预留平台抽成。</div>
+        <div v-if="scope === 'referrer'" class="hint">请输入整数，最低 0%，最高为当前个人订单平台抽成比例。</div>
+        <div v-else class="hint">请输入 3 至 99 的整数。最低 3%，需为{{ commissionLabel }}预留平台抽成。</div>
       </el-form-item>
       <el-button type="primary" native-type="submit" :disabled="!canSave" :loading="saving">保存</el-button>
     </el-form>
@@ -22,7 +23,7 @@ const props = defineProps({
   scope: { type: String, required: true },
   label: { type: String, required: true },
   orderLabel: { type: String, required: true },
-  commissionLabel: { type: String, required: true }
+  commissionLabel: { type: String, default: '' }
 })
 const endpoint = `/admin/system-config/platform-fees/${props.scope}`
 const rate = ref(null)
@@ -30,7 +31,8 @@ const savedRate = ref(null)
 const loading = ref(false)
 const loadFailed = ref(false)
 const saving = ref(false)
-const canSave = computed(() => Number.isInteger(rate.value) && rate.value >= 3 && rate.value <= 99 && rate.value !== savedRate.value && !saving.value)
+const minRate = computed(() => props.scope === 'referrer' ? 0 : 3)
+const canSave = computed(() => Number.isInteger(rate.value) && rate.value >= minRate.value && rate.value <= 99 && rate.value !== savedRate.value && !saving.value)
 
 async function loadRate() {
   loading.value = true
