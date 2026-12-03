@@ -266,10 +266,10 @@
           <el-descriptions :column="1" border>
             <el-descriptions-item v-if="currentOrder.offsite_finance.pricingMode !== 'fixed_price'" label="订单押金">¥200.00 · {{ currentOrder.offsite_finance.depositPaid ? '已支付' : '待支付' }}</el-descriptions-item>
             <el-descriptions-item v-if="currentOrder.offsite_finance.pricingMode !== 'fixed_price' || currentOrder.offsite_finance.refundState !== 'not_due'" label="原路退款">{{ offsiteRefundText(currentOrder.offsite_finance.refundState) }}</el-descriptions-item>
-            <el-descriptions-item label="约定工费（含15%平台费）">{{ currentOrder.offsite_finance.feeAmount > 0 ? '¥' + Number(currentOrder.offsite_finance.feeAmount).toFixed(2) : '待双方确认' }}</el-descriptions-item>
+            <el-descriptions-item :label="`约定工费（含${100 - orderFinance.electricianPct}%平台费）`">{{ currentOrder.offsite_finance.feeAmount > 0 ? '¥' + Number(currentOrder.offsite_finance.feeAmount).toFixed(2) : '待双方确认' }}</el-descriptions-item>
             <el-descriptions-item label="工费实付">{{ currentOrder.offsite_finance.feePaid ? '已支付' : '未确认支付' }}</el-descriptions-item>
             <el-descriptions-item label="结算进度">{{ offsiteSettlementText(currentOrder.offsite_finance.settlementStage) }}</el-descriptions-item>
-            <el-descriptions-item label="电工应得85%">¥{{ Number(currentOrder.offsite_finance.electricianAmount).toFixed(2) }}</el-descriptions-item>
+            <el-descriptions-item label="电工应得">¥{{ Number(currentOrder.offsite_finance.electricianAmount).toFixed(2) }}</el-descriptions-item>
             <el-descriptions-item label="平台毛额">¥{{ Number(currentOrder.offsite_finance.platformAmount).toFixed(2) }}（佣金从中分出）</el-descriptions-item>
           </el-descriptions>
           <el-button v-if="canHandleDispute(currentOrder)" @click="changeDispute">{{ isHeld(currentOrder.status) ? '记录和解并解除暂停' : '受理争议并暂停结算' }}</el-button>
@@ -504,8 +504,8 @@
           <h4>工单金额分配统计</h4>
           <div class="finance-row">
             <div class="finance-bar">
-              <div class="finance-segment electrician-seg" :style="{ width: '85%' }">
-                <span class="seg-label">电工 85%</span>
+              <div class="finance-segment electrician-seg" :style="{ width: orderFinance.electricianPct + '%' }">
+                <span class="seg-label">电工 {{ orderFinance.electricianPct }}%</span>
               </div>
               <div v-if="orderFinance.promoterAmount > 0" class="finance-segment promoter-seg" style="width:3%">
                 <span class="seg-label">推荐达人 3%</span>
@@ -522,7 +522,7 @@
             <el-descriptions-item label="工单总费用" align="center">
               <span class="amount-total">¥{{ orderFinance.totalAmount.toFixed(2) }}</span>
             </el-descriptions-item>
-            <el-descriptions-item label="电工分成(85%)" align="center">
+            <el-descriptions-item label="电工分成" align="center">
               <span class="amount-electrician">¥{{ orderFinance.electricianAmount.toFixed(2) }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="推荐达人分成(3%)" align="center">
@@ -983,12 +983,16 @@ const handleExport = () => {
 // ===== 工单金额分配统计 =====
 const orderFinance = computed(() => {
   const order = currentOrder.value
-  if (!order) return { totalAmount: 0, electricianAmount: 0, promoterAmount: 0, partnerAmount: 0, platformAmount: 0, platformPct: 15 }
+  if (!order) return { totalAmount: 0, electricianAmount: 0, promoterAmount: 0, partnerAmount: 0, platformAmount: 0, platformPct: 15, electricianPct: 85 }
 
   const prepay = order.offsite_finance ? 0 : Number(order.prepay_amount || 0)
   const finalAmt = Number(order.final_amount || order.repair_amount || 0)
   const totalAmount = order.offsite_finance ? Number(order.offsite_finance.feeAmount) : prepay + finalAmt
-  const electricianAmount = order.offsite_finance ? Number(order.offsite_finance.electricianAmount) : Number((totalAmount * 0.85).toFixed(2))
+  const grossRate = order.order_type === 'personal_quick' ? Number(order.personal_platform_fee_rate ?? 15) : 15
+  const electricianPct = 100 - grossRate
+  const electricianAmount = Number(order.offsite_finance?.electricianAmount ??
+    (order.order_type === 'personal_quick' ? order.settlement_amount : null) ??
+    (totalAmount * electricianPct / 100).toFixed(2))
 
   // 根据实际佣金记录区分推荐达人/合作伙伴
   const hasCommission = order.commission_amount != null
@@ -1005,9 +1009,9 @@ const orderFinance = computed(() => {
   // 没有 commission_amount 时两者皆为 0
 
   const platformAmount = Number((totalAmount - electricianAmount - promoterAmount - partnerAmount).toFixed(2))
-  const platformPct = hasCommission ? 12 : 15
+  const platformPct = promoterAmount > 0 || partnerAmount > 0 ? grossRate - 3 : grossRate
 
-  return { totalAmount, electricianAmount, promoterAmount, partnerAmount, platformAmount, platformPct }
+  return { totalAmount, electricianAmount, promoterAmount, partnerAmount, platformAmount, platformPct, electricianPct }
 })
 
 onMounted(() => {

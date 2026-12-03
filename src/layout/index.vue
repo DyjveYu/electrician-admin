@@ -97,6 +97,11 @@
           <template #title>时段计费配置</template>
         </el-menu-item>
 
+        <el-sub-menu index="system-configuration">
+          <template #title><span>系统配置</span></template>
+          <el-menu-item index="/system/platform-fees">抽成配置管理</el-menu-item>
+        </el-sub-menu>
+
         <el-sub-menu index="administrator-center">
           <template #title><el-icon><UserFilled /></el-icon><span>管理员中心</span></template>
           <el-menu-item index="/admins">管理员列表</el-menu-item>
@@ -271,7 +276,7 @@ const mobileMenuOpen = ref(false)
 const updateViewport = () => { isNarrow.value = window.innerWidth < 900; mobileMenuOpen.value = false }
 watch(() => route.fullPath, () => { mobileMenuOpen.value = false })
 const activeMenu = computed(() => /^\/partners\/\d+\/stats$/.test(route.path) ? '/partners' : route.path)
-const openedMenus = computed(() => route.path.startsWith('/visit-statistics') ? ['visit-statistics'] : route.path.startsWith('/electricians') ? ['electrician-management'] : route.path.startsWith('/home-information') ? ['/home-information'] : route.path.startsWith('/admins') ? ['administrator-center'] : [])
+const openedMenus = computed(() => route.path.startsWith('/visit-statistics') ? ['visit-statistics'] : route.path.startsWith('/electricians') ? ['electrician-management'] : route.path.startsWith('/home-information') ? ['/home-information'] : route.path.startsWith('/admins') ? ['administrator-center'] : route.path === '/system/platform-fees' ? ['system-configuration'] : [])
 const parentTitle = computed(() => route.path.startsWith('/electricians/') ? '电工管理' : route.path.startsWith('/home-information/') ? '首页信息管理' : route.path.startsWith('/admins') ? '管理员中心' : /^\/partners\/\d+\/stats$/.test(route.path) ? '合作伙伴管理' : '')
 const parentPath = computed(() => parentTitle.value === '电工管理' ? '/electricians' : parentTitle.value === '管理员中心' ? '/admins' : parentTitle.value === '合作伙伴管理' ? '/partners' : '')
 

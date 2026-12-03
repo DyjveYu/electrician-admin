@@ -152,6 +152,12 @@ const router = createRouter({
           meta: { title: '押金管理', icon: 'Wallet' }
         },
         {
+          path: '/system/platform-fees',
+          name: 'PlatformFeeSettings',
+          component: () => import('@/views/PlatformFeeSettings.vue'),
+          meta: { title: '抽成配置管理' }
+        },
+        {
           path: '/system/time-period-fees',
           name: 'SystemTimePeriodFees',
           component: () => import('@/views/SystemTimePeriodFees.vue'),

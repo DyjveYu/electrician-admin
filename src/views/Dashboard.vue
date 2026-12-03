@@ -55,8 +55,8 @@ const metricGroups = [
   ] },
   { title: '财务概况', items: [
     { key: 'totalPaymentIncome', label: '用户支付总收入', icon: Money, money: true },
-    { key: 'electricianShare', label: '电工分成总金额（85%）', icon: Coin, money: true },
-    { key: 'platformRevenue', label: '平台运营净收益（15%-佣金）', icon: TrendCharts, money: true },
+    { key: 'electricianShare', label: '电工分成总金额', icon: Coin, money: true },
+    { key: 'platformRevenue', label: '平台运营净收益', icon: TrendCharts, money: true },
     { key: 'commissionExpense', label: '佣金支出（3%）', icon: Coin, money: true },
     { key: 'totalRefunds', label: '用户退款总金额', icon: RefreshLeft, money: true }
   ] },
